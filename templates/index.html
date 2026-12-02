@@ -1,0 +1,76 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Management System</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+    <div class="container">
+        <h1>Student Management System</h1>
+
+        <h2>Add Student</h2>
+
+        <form id="studentForm">
+            <input type="text" id="name" placeholder="Enter student name" required>
+            <input type="number" id="mark" placeholder="Enter marks (0-100)" min="0" max="100" required>
+            <button type="submit">Add Student</button>
+        </form>
+
+        <h2>Student Records</h2>
+
+        <button onclick="loadStudents()">Refresh Records</button>
+
+        <div id="studentList"></div>
+    </div>
+
+    <script>
+        async function loadStudents() {
+            const response = await fetch("/students");
+            const students = await response.json();
+
+            const list = document.getElementById("studentList");
+            list.innerHTML = "";
+
+            students.forEach(student => {
+                list.innerHTML += `
+                    <div class="student">
+                        <p><b>ID:</b> ${student.id}</p>
+                        <p><b>Name:</b> ${student.name}</p>
+                        <p><b>Marks:</b> ${student.mark}</p>
+                    </div>
+                `;
+            });
+        }
+
+        document.getElementById("studentForm").addEventListener("submit", async function(event) {
+            event.preventDefault();
+
+            const name = document.getElementById("name").value;
+            const mark = Number(document.getElementById("mark").value);
+
+            const response = await fetch("/students", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ name: name, mark: mark })
+            });
+
+            const result = await response.json();
+
+            if (response.ok) {
+                alert("Student added successfully!");
+                document.getElementById("studentForm").reset();
+                loadStudents();
+            } else {
+                alert(result.error);
+            }
+        });
+
+        loadStudents();
+    </script>
+
+</body>
+</html>
